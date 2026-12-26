@@ -1,4 +1,5 @@
-  import ContentManager, { Field, opts } from '@/ContentManager'
+'use client'
+import ContentManager, { Field, opts } from '@/ContentManager'
 import RecommendationCard from '@/RecommendationCard'
 import { RECOMMENDATION_STATUSES } from '@/lib/types'
 
@@ -9,7 +10,7 @@ const fields: Field[] = [
   { key: 'relationship', label: 'Hubungan profesional' },
   { key: 'content', label: 'Isi rekomendasi', type: 'textarea', required: true },
   { key: 'given_at', label: 'Tanggal', type: 'date' },
-  { key: 'author_avatar_url', label: 'URL foto' },
+  { key: 'author_avatar_url', label: 'Foto', type: 'image' },
   { key: 'author_profile_url', label: 'URL profil' },
   { key: 'sort', label: 'Urutan', type: 'number' },
 ]
