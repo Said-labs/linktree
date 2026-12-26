@@ -1,4 +1,5 @@
-  import ContentManager, { Field, opts } from '@/ContentManager'
+'use client'
+import ContentManager, { Field, opts } from '@/ContentManager'
 import JourneyCard from '@/JourneyCard'
 import { EXPERIENCE_TYPES, WORK_TYPES } from '@/lib/types'
 
@@ -14,7 +15,7 @@ const fields: Field[] = [
   { key: 'description', label: 'Deskripsi', type: 'textarea' },
   { key: 'responsibilities', label: 'Tanggung jawab (satu per baris)', type: 'list' },
   { key: 'achievements', label: 'Pencapaian (satu per baris)', type: 'list' },
-  { key: 'logo_url', label: 'URL logo' },
+  { key: 'logo_url', label: 'Logo', type: 'image' },
   { key: 'website_url', label: 'URL institusi' },
   { key: 'sort', label: 'Urutan', type: 'number' },
   { key: 'published', label: 'Publikasikan', type: 'checkbox' },
