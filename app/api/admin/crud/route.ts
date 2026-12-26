@@ -66,6 +66,7 @@ export async function GET(req: NextRequest) {
 /* ---------- Tulis ---------- */
 export async function POST(req: NextRequest) {
   if (!isAuthed(req)) return fail('unauthorized', 401)
+  if (req.headers.get('content-type')?.startsWith('multipart/form-data')) return upload(req)
 
   const raw = await req.text()
   if (raw.length > 64_000) return fail('Data terlalu besar', 413)
@@ -148,4 +149,28 @@ export async function POST(req: NextRequest) {
   const { data: updated, error } = await db.from(name).update(patch).eq('id', rowId).select().maybeSingle()
   if (error) return dbFail(error)
   return updated ? NextResponse.json({ ok: true, data: updated }) : fail('Data tidak ditemukan', 404)
+}
+
+/* ---------- Upload gambar ---------- */
+async function upload(req: NextRequest) {
+  const file = (await req.formData().catch(() => null))?.get('file')
+  if (!file || typeof file === 'string') return fail('File tidak ditemukan')
+  if (file.size > 2 * 1024 * 1024) return fail('Ukuran maksimal 2 MB', 413)
+
+  // cek isi file, bukan hanya nama atau tipe yang dikirim browser
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  const head = Array.from(bytes.slice(0, 12), b => b.toString(16).padStart(2, '0')).join('')
+  const ext = head.startsWith('ffd8ff') ? 'jpg'
+    : head.startsWith('89504e470d0a1a0a') ? 'png'
+    : head.startsWith('52494646') && head.slice(16) === '57454250' ? 'webp' : null
+  if (!ext) return fail('Hanya JPG, PNG, atau WebP')
+
+  const path = `${crypto.randomUUID()}.${ext}`
+  const bucket = supabaseAdmin().storage.from('media')
+  const { error } = await bucket.upload(path, bytes, { contentType: ext === 'jpg' ? 'image/jpeg' : `image/${ext}` })
+  if (error) {
+    console.error('[upload]', error.message)
+    return fail('Gagal mengunggah', 500)
+  }
+  return NextResponse.json({ ok: true, data: { url: bucket.getPublicUrl(path).data.publicUrl } })
 }
