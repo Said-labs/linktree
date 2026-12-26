@@ -1,7 +1,7 @@
 'use client'
 /* eslint-disable @next/next/no-img-element */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import type { IconType } from 'react-icons'
 import { QRCodeSVG } from 'qrcode.react'
 import {
@@ -52,10 +52,10 @@ function LinkCard({ l, i, n, color, featured, isNew, onGo, onCopy }: {
   )
 }
 
-type Props = { profile: Profile; categories: Category[]; links: LinkItem[]; socials: Social[] }
+type Props = { profile: Profile; categories: Category[]; links: LinkItem[]; socials: Social[]; children?: ReactNode }
 type Group = { key: string; name: string; emoji: string; color: string; items: LinkItem[] }
 
-export default function LinkTree({ profile, categories, links, socials }: Props) {
+export default function LinkTree({ profile, categories, links, socials, children }: Props) {
   const [cat, setCat] = useState('all')
   const [query, setQuery] = useState('')
   const [showQr, setShowQr] = useState(false)
@@ -182,6 +182,7 @@ export default function LinkTree({ profile, categories, links, socials }: Props)
 
         {/* Kartu profil */}
         <header className="hero rise mt-6">
+          {profile.cover_url && <img src={profile.cover_url} alt="" className="mb-4 h-32 w-full rounded-2xl object-cover" />}
           <div className="flex items-start justify-between gap-3">
             <img src={profile.avatar_url || '/avatar.svg'} alt={profile.name} className="avatar" />
             {profile.status && (
@@ -195,12 +196,14 @@ export default function LinkTree({ profile, categories, links, socials }: Props)
             )}
           </div>
           <h1 className="display name mt-6">{profile.name}</h1>
+          {profile.headline && <p className="mt-1 font-bold">{profile.headline}</p>}
           <p className="mono handle mt-2.5">@{profile.username}{meta ? ` · ${meta}` : ''}</p>
           {tagline && <p className="bio balance mt-3">{tagline}</p>}
           <div className="mt-5 flex flex-wrap items-center gap-2.5">
             <button className="btn" onClick={saveContact}><FaRegAddressCard />Simpan Kontak</button>
             {wa && <a className="btn-ghost" href={wa} target="_blank" rel="noopener noreferrer"><FaWhatsapp />WhatsApp</a>}
             {mail && <a className="iconbtn !h-[2.7rem] !w-[2.7rem]" href={mail} aria-label="Email" title="Email"><FaEnvelope /></a>}
+            {profile.cv_url && <a className="btn-ghost" href={safeUrl(profile.cv_url)} target="_blank" rel="noopener noreferrer">Download CV</a>}
           </div>
         </header>
 
@@ -214,6 +217,9 @@ export default function LinkTree({ profile, categories, links, socials }: Props)
             </div>
           </div>
         </div>
+
+        {/* Bagian profil profesional */}
+        {children}
 
         {/* Pencarian */}
         {links.length > 5 && (
@@ -266,13 +272,13 @@ export default function LinkTree({ profile, categories, links, socials }: Props)
             </div>
           </section>
         ))}
-        {groups.length === 0 && featured.length === 0 && (
+        {(links.length > 0 || q) && groups.length === 0 && featured.length === 0 && (
           <p className="muted py-10 text-center text-[0.9rem]">{q ? `Tidak ada hasil untuk “${query}”` : 'Belum ada link di kategori ini.'}</p>
         )}
 
         {/* Ajakan kolaborasi */}
         {(wa || mail) && (
-          <section className="cta mt-12 w-full">
+          <section id="contact" className="cta mt-12 w-full">
             <p className="mono text-[0.68rem] uppercase tracking-[0.18em] opacity-70">✦ Ayo terhubung</p>
             <h2 className="display mt-2 text-[1.6rem] font-semibold leading-tight">Punya ide atau peluang kolaborasi?</h2>
             <p className="mt-2 text-[0.92rem] opacity-80">Kirim pesan saja, aku senang ngobrol.</p>
