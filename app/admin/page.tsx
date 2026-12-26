@@ -1,8 +1,8 @@
 'use client'
-import ProfessionalAdmin from '@/ProfessionalAdmin'
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import Logo from '@/components/Logo'
+import ProfessionalAdmin from '@/ProfessionalAdmin'
 import { THEMES } from '@/lib/themes'
 import type { Category, LinkItem, Profile, Social } from '@/lib/types'
 
@@ -88,7 +88,7 @@ export default function Admin() {
   async function login(e: FormEvent) {
     e.preventDefault(); setErr('')
     const r = await fetch('/api/admin/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pw }) })
-    if (!r.ok) return setErr('Password salah')
+    if (!r.ok) return setErr((await r.json().catch(() => ({}))).error || 'Gagal masuk')
     setPw(''); load()
   }
   async function logout() { await fetch('/api/admin/login', { method: 'DELETE' }); setAuthed(false); setData(null) }
@@ -99,7 +99,7 @@ export default function Admin() {
     <main className="admin grid min-h-[100dvh] place-items-center p-4">
       <form onSubmit={login} className="card w-full max-w-[22rem] space-y-3 p-6">
         <h1 className="text-center text-[1.3rem] font-bold">🔐 Admin Login</h1>
-        <input type="password" autoFocus placeholder="Password" value={pw} onChange={e => setPw(e.target.value)} className="field" />
+        <input type="password" autoFocus placeholder="Password" aria-label="Password" value={pw} onChange={e => setPw(e.target.value)} className="field" />
         {err && <p className="text-center text-[0.85rem] text-red-600">{err}</p>}
         <button className="btn w-full">Masuk</button>
         <a href="/" className="muted block text-center text-[0.8rem]">← Kembali</a>
@@ -221,7 +221,7 @@ function ProfileEditor({ p, run }: { p: Profile | null; run: Run }) {
       <label className="text-[0.75rem] muted">Email<input type="email" value={f.email ?? ''} onChange={set('email')} className="field mt-1" /></label>
       <label className="text-[0.75rem] muted">URL foto profil<input value={f.avatar_url ?? ''} onChange={set('avatar_url')} className="field mt-1" placeholder="/avatar.svg atau https://…" /></label>
       <label className="text-[0.75rem] muted">Tema default
-        <select value={f.theme ?? 'ocean'} onChange={set('theme')} className="field mt-1">{THEMES.map(t => <option key={t.id} value={t.id}>{t.emoji} {t.name}</option>)}</select></label>
+        <select value={f.theme ?? 'ink'} onChange={set('theme')} className="field mt-1">{THEMES.map(t => <option key={t.id} value={t.id}>{t.emoji} {t.name}</option>)}</select></label>
       <div className="sm:col-span-2"><button className="btn">Simpan Profil</button></div>
     </form>
   )
