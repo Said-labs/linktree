@@ -1,4 +1,5 @@
-  import ContentManager, { Field, opts } from '@/ContentManager'
+'use client'
+import ContentManager, { Field, opts } from '@/ContentManager'
 import PublicationCard from '@/PublicationCard'
 import { PUBLICATION_TYPES } from '@/lib/types'
 
@@ -8,7 +9,7 @@ const fields: Field[] = [
   { key: 'publisher', label: 'Penerbit / penyelenggara' },
   { key: 'description', label: 'Deskripsi', type: 'textarea' },
   { key: 'published_date', label: 'Tanggal', type: 'date' },
-  { key: 'cover_url', label: 'URL cover' },
+  { key: 'cover_url', label: 'Cover', type: 'image' },
   { key: 'external_url', label: 'URL publikasi / bukti' },
   { key: 'authors', label: 'Penulis (satu per baris)', type: 'list' },
   { key: 'category', label: 'Kategori' },
@@ -20,5 +21,5 @@ const fields: Field[] = [
 export default function PublicationManager() {
   return <ContentManager table="publications" title="Publications & Achievements" titleKey="title" fields={fields}
     filter={{ key: 'type', options: opts(PUBLICATION_TYPES) }}
-    preview={x => <PublicationCard item={x} />} />
+    preview={x => <PublicationCard item={{ ...x, authors: x.authors ?? [] }} />} />
 }
