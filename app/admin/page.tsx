@@ -1,4 +1,5 @@
 'use client'
+import ProfessionalAdmin from '@/ProfessionalAdmin'
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react'
 import { Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import Logo from '@/components/Logo'
@@ -187,6 +188,7 @@ export default function Admin() {
         <Panel title="👤 Profil" className="md:col-span-2 xl:col-span-3"><ProfileEditor p={d.profile} run={run} /></Panel>
         <Panel title="🔗 Kelola Link" className="md:col-span-2 xl:col-span-3"><LinkManager links={d.links} categories={d.categories} clicks={d.clicksByLink} days={d.days} run={run} /></Panel>
         <Panel title="🌐 Sosial Media" className="md:col-span-2 xl:col-span-3"><SocialManager socials={d.socials} run={run} /></Panel>
+        <ProfessionalAdmin profile={d.profile} run={run} />
       </div>
 
       <div aria-live="polite" className={`pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900 px-4 py-2 text-[0.85rem] font-semibold text-white shadow-xl transition-all ${toast ? 'opacity-100' : 'translate-y-3 opacity-0'}`}>{toast}</div>
