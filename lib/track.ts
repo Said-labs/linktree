@@ -15,7 +15,7 @@ function visitorId() {
 
 export function track(type: 'view' | 'click' | 'ping', linkId?: string) {
   try {
-    fetch('/api/hit', {
+    fetch('/api/track', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ type, linkId, vid: visitorId(), ref: document.referrer }),
