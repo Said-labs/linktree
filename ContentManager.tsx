@@ -1,10 +1,11 @@
-  'use client'
+'use client'
 import { FormEvent, ReactNode, useCallback, useEffect, useState } from 'react'
+import ImageInput from '@/ImageInput'
 import type { ContentTable } from '@/lib/types'
 
 export type Field = {
   key: string; label: string; required?: boolean; options?: [string, string][]
-  type?: 'textarea' | 'list' | 'date' | 'datetime-local' | 'checkbox' | 'select' | 'number'
+  type?: 'textarea' | 'list' | 'date' | 'datetime-local' | 'checkbox' | 'select' | 'number' | 'image'
 }
 export const opts = (a: readonly string[]) => a.map(x => [x, x] as [string, string])
 
@@ -79,10 +80,26 @@ export default function ContentManager({ table, title, fields, titleKey, filter,
     })]))
   }
 
+  const set = (key: string, value: unknown) => setForm((s: any) => (s ? { ...s, [key]: value } : s))
+
   const submit = async (e: FormEvent) => {
     e.preventDefault()
     // form hanya ditutup jika berhasil, jadi input tidak hilang
     if (await send(form.id ? 'update' : 'insert', form.id, payload())) setForm(null)
+  }
+
+  const control = (f: Field) => {
+    const common = {
+      required: f.required, className: 'field mt-1', value: form[f.key] ?? '',
+      onChange: (e: { target: { value: string } }) => set(f.key, e.target.value),
+    }
+    if (f.type === 'checkbox') return <input type="checkbox" className="ml-2" checked={!!form[f.key]} onChange={e => set(f.key, e.target.checked)} />
+    if (f.type === 'image') return <ImageInput value={form[f.key] ?? ''} onChange={url => set(f.key, url)} />
+    if (f.type === 'textarea' || f.type === 'list') return <textarea rows={3} {...common} />
+    if (f.type === 'select') return (
+      <select {...common}><option value="">— pilih —</option>{f.options?.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
+    )
+    return <input type={f.type ?? 'text'} {...common} />
   }
 
   return (
@@ -94,23 +111,10 @@ export default function ContentManager({ table, title, fields, titleKey, filter,
       {msg && <p role="status" className={`text-sm ${msg.ok ? 'text-emerald-600' : 'text-red-600'}`}>{msg.text}</p>}
 
       {form && (
-        <form onSubmit={submit} className="grid gap-2 sm:grid-cols-2">
-          {fields.map(f => {
-            const common = {
-              required: f.required, className: 'field mt-1', value: form[f.key] ?? '',
-              onChange: (e: { target: { value: string } }) => setForm({ ...form, [f.key]: e.target.value }),
-            }
-            return (
-              <label key={f.key} className="muted text-[0.75rem]">{f.label}
-                {f.type === 'checkbox'
-                  ? <input type="checkbox" className="ml-2" checked={!!form[f.key]} onChange={e => setForm({ ...form, [f.key]: e.target.checked })} />
-                  : f.type === 'textarea' || f.type === 'list' ? <textarea rows={3} {...common} />
-                  : f.type === 'select'
-                    ? <select {...common}><option value="">— pilih —</option>{f.options?.map(([v, l]) => <option key={v} value={v}>{l}</option>)}</select>
-                    : <input type={f.type ?? 'text'} {...common} />}
-              </label>
-            )
-          })}
+        <form key={form.id ?? 'baru'} onSubmit={submit} className="grid gap-2 sm:grid-cols-2">
+          {fields.map(f => f.type === 'image'
+            ? <div key={f.key} className="muted text-[0.75rem]">{f.label}{control(f)}</div>
+            : <label key={f.key} className="muted text-[0.75rem]">{f.label}{control(f)}</label>)}
           {preview && <div className="sm:col-span-2"><p className="muted mb-1 text-xs">Preview</p>{preview({ id: 'preview', ...payload() })}</div>}
           <div className="flex gap-2 sm:col-span-2">
             <button className="btn" disabled={busy}>{busy ? 'Menyimpan…' : 'Simpan'}</button>
